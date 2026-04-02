@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Random quotes — delivery modes</title>
+    <link rel="stylesheet" href="/css/quotes.css" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="top">
+        <div>
+          <div class="brand">
+            Random quotes
+            <span>~100 voices · new quote every 15 seconds</span>
+          </div>
+          <p class="intro">
+            The same quote engine powers four demos under
+            <code>/transport/&lt;name&gt;</code>. Each folder registers its HTTP
+            routes and (where applicable) its Socket.IO namespace.
+          </p>
+        </div>
+      </div>
+
+      <div class="demo-grid">
+        <a class="demo-card" href="/transport/websocket/">
+          <h2>WebSocket</h2>
+          <p>
+            Namespace <code>/transport/websocket</code> — push on each rotation.
+          </p>
+        </a>
+        <a class="demo-card" href="/transport/polling/">
+          <h2>Short polling</h2>
+          <p>
+            <code>GET /transport/polling/quote</code> every 1 second.
+          </p>
+        </a>
+        <a class="demo-card" href="/transport/long-polling/">
+          <h2>Long polling</h2>
+          <p>
+            <code>GET /transport/long-polling/wait</code> until change or
+            timeout.
+          </p>
+        </a>
+        <a class="demo-card" href="/transport/sse/">
+          <h2>Server-Sent Events</h2>
+          <p>
+            <code>GET /transport/sse/stream</code> — one-way server push.
+          </p>
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

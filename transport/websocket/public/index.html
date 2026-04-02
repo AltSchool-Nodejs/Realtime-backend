@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebSocket · Random quotes</title>
+    <link rel="stylesheet" href="/css/quotes.css" />
+  </head>
+  <body>
+    <div class="page" id="app">
+      <div class="top">
+        <div>
+          <div class="brand">
+            Random quotes
+            <span>Socket.IO namespace <code>/transport/websocket</code></span>
+          </div>
+          <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/transport/websocket/">WebSocket</a>
+            <a href="/transport/polling/">Polling</a>
+            <a href="/transport/long-polling/">Long poll</a>
+            <a href="/transport/sse/">SSE</a>
+          </nav>
+        </div>
+        <span class="transport-pill">WebSocket</span>
+      </div>
+      <p class="status" id="status">Connecting…</p>
+      <div class="quote-stage">
+        <div class="quote-card">
+          <div class="quote-progress-track" aria-hidden="true">
+            <div class="quote-progress-fill"></div>
+          </div>
+          <blockquote class="quote-text"></blockquote>
+          <cite class="quote-author"></cite>
+        </div>
+      </div>
+
+      <section class="quote-inject" aria-label="Try your own quote">
+        <h2 class="quote-inject-title">Your quote</h2>
+        <p class="quote-inject-hint">Replaces the live quote for everyone.</p>
+        <form id="quote-inject-form" class="quote-inject-form">
+          <label>
+            Quote
+            <textarea
+              name="text"
+              rows="3"
+              maxlength="2000"
+              required
+              placeholder="What should appear on the card?"
+            ></textarea>
+          </label>
+          <label>
+            Author
+            <input
+              name="author"
+              type="text"
+              maxlength="200"
+              placeholder="Optional — defaults to Anonymous"
+              autocomplete="name"
+            />
+          </label>
+          <button type="submit">Show for 15 seconds</button>
+        </form>
+        <p
+          id="quote-inject-msg"
+          class="quote-inject-msg"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+    </div>
+    <script src="/js/quote-ui.js"></script>
+    <script src="/js/quote-inject-form.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      (function () {
+        const app = document.getElementById("app");
+        const statusEl = document.getElementById("status");
+        const socket = io("/transport/websocket");
+
+        socket.on("connect", function () {
+          setStatus(statusEl, "Connected — listening for quote events…");
+        });
+
+        socket.on("disconnect", function () {
+          setStatus(statusEl, "Disconnected — reconnecting when possible…");
+        });
+
+        socket.on("connect_error", function () {
+          setStatus(statusEl, "Connection error — check the server is running.");
+        });
+
+        socket.on("quote", function (payload) {
+          applyQuotePayload(app, payload);
+          setStatus(statusEl, "Live push via Socket.IO");
+        });
+      })();
+    </script>
+  </body>
+</html>

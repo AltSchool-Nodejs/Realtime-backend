@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Short polling · Random quotes</title>
+    <link rel="stylesheet" href="/css/quotes.css" />
+  </head>
+  <body>
+    <div class="page" id="app">
+      <div class="top">
+        <div>
+          <div class="brand">
+            Random quotes
+            <span><code>GET /transport/polling/quote</code> every 1s</span>
+          </div>
+          <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/transport/websocket/">WebSocket</a>
+            <a href="/transport/polling/">Polling</a>
+            <a href="/transport/long-polling/">Long poll</a>
+            <a href="/transport/sse/">SSE</a>
+          </nav>
+        </div>
+        <span class="transport-pill">Polling</span>
+      </div>
+      <p class="status" id="status">Fetching…</p>
+      <div class="quote-stage">
+        <div class="quote-card">
+          <div class="quote-progress-track" aria-hidden="true">
+            <div class="quote-progress-fill"></div>
+          </div>
+          <blockquote class="quote-text"></blockquote>
+          <cite class="quote-author"></cite>
+        </div>
+      </div>
+
+      <section class="quote-inject" aria-label="Try your own quote">
+        <h2 class="quote-inject-title">Your quote</h2>
+        <p class="quote-inject-hint">Replaces the live quote for everyone.</p>
+        <form id="quote-inject-form" class="quote-inject-form">
+          <label>
+            Quote
+            <textarea
+              name="text"
+              rows="3"
+              maxlength="2000"
+              required
+              placeholder="What should appear on the card?"
+            ></textarea>
+          </label>
+          <label>
+            Author
+            <input
+              name="author"
+              type="text"
+              maxlength="200"
+              placeholder="Optional — defaults to Anonymous"
+              autocomplete="name"
+            />
+          </label>
+          <button type="submit">Show for 15 seconds</button>
+        </form>
+        <p
+          id="quote-inject-msg"
+          class="quote-inject-msg"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+    </div>
+    <script src="/js/quote-ui.js"></script>
+    <script src="/js/quote-inject-form.js"></script>
+    <script>
+      (function () {
+        const app = document.getElementById("app");
+        const statusEl = document.getElementById("status");
+        const quoteUrl = "/transport/polling/quote";
+        let lastVersion = null;
+
+        async function poll() {
+          try {
+            const res = await fetch(quoteUrl);
+            if (!res.ok) throw new Error("bad status");
+            const payload = await res.json();
+            if (lastVersion !== payload.version) {
+              applyQuotePayload(app, payload);
+              lastVersion = payload.version;
+              setStatus(
+                statusEl,
+                "New quote · polled at " + new Date().toLocaleTimeString()
+              );
+            } else {
+              setStatus(statusEl, "No change · next check in 1s");
+            }
+          } catch {
+            setStatus(statusEl, "Request failed — retrying…");
+          }
+        }
+
+        poll();
+        setInterval(poll, 1000);
+      })();
+    </script>
+  </body>
+</html>
